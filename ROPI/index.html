@@ -77,6 +77,7 @@
         .rollout-pair figure { margin:0; text-align:center; }
         .rollout-pair figcaption { font-weight:700; color:#263d50; margin:0 0 8px; }
         .rollout-pair video { display:block; width:100%; aspect-ratio:1; object-fit:contain; background:#f2f5f8; border-radius:8px; }
+        #learner-rollout { filter:brightness(0.9524); }
         .replay-row { text-align:center; margin:13px 0 22px; }
         .replay-row button { border:1px solid #ccd9e4; border-radius:20px; background:#fff; color:#263d50; padding:7px 16px; font:inherit; font-size:.85rem; cursor:pointer; }
         .alignment-crop { position:relative; width:100%; aspect-ratio:1650 / 375; overflow:hidden; }
@@ -86,29 +87,25 @@
       </style>
       <p class="timing-title">The same task can be performed at different speeds</p>
       <div class="rollout-pair">
-        <figure><figcaption>Expert demonstration</figcaption><video id="expert-rollout" muted playsinline preload="auto" aria-label="Meta-World assembly expert demonstration"><source src="https://tsagkas.github.io/afa/assets/videos/demos/assembly-v2.mp4" type="video/mp4"></video></figure>
-        <figure><figcaption>Learned policy rollout</figcaption><video id="learner-rollout" muted playsinline preload="auto" aria-label="Meta-World assembly learned-policy rollout"><source src="https://tsagkas.github.io/afa/assets/videos/failures_light/assembly_afa.mp4" type="video/mp4"></video></figure>
+        <figure><figcaption>Expert demonstration</figcaption><video id="expert-rollout" muted loop playsinline preload="auto" aria-label="Meta-World assembly expert demonstration"><source src="https://tsagkas.github.io/afa/assets/videos/demos/assembly-v2.mp4" type="video/mp4"></video></figure>
+        <figure><figcaption><a href="https://tsagkas.github.io/afa/" target="_blank" rel="noopener noreferrer">AFA policy</a> (illustrative)</figcaption><video id="learner-rollout" muted loop playsinline preload="auto" aria-label="Meta-World assembly learned-policy rollout"><source src="https://tsagkas.github.io/afa/assets/videos/failures_light/assembly_afa.mp4" type="video/mp4"></video></figure>
       </div>
-      <div class="replay-row"><button type="button" id="replay-rollouts">Replay both videos</button></div>
+      <div class="replay-row"><button type="button" id="replay-rollouts">Replay both videos</button><p style="margin:4px 0 0;color:#596b7d;font-size:.8rem;">Playback speeds adjusted for illustration.</p></div>
       <div class="alignment-crop" aria-label="Illustration of rigid, ROPI, and ideal transport plans">
         <video autoplay muted loop playsinline preload="metadata" aria-label="Animated transport plans with matching cells gradually appearing"><source src="ropi-motivation.mp4" type="video/mp4"></video>
       </div>
-      <p class="demo-credit">Illustrative Meta-World Assembly recordings from <a href="https://tsagkas.github.io/afa/" target="_blank" rel="noopener noreferrer">Tsagkas et al., Attentive Feature Aggregation</a>: an expert demonstration and an AFA policy rollout, not ROPI results. Playback rates are adjusted to illustrate timing differences; the transport plans are schematic.</p>
       <script>
         (() => {
           const expert = document.getElementById('expert-rollout');
           const learner = document.getElementById('learner-rollout');
           const replay = document.getElementById('replay-rollouts');
-          let timer;
           function start() {
-            clearTimeout(timer);
             for (const video of [expert, learner]) { video.pause(); video.currentTime = 0; }
             expert.playbackRate = 1.6;
             learner.playbackRate = 0.45;
             expert.play().catch(() => {});
             learner.play().catch(() => {});
           }
-          learner.addEventListener('ended', () => { timer = setTimeout(start, 1200); });
           replay.addEventListener('click', start);
           if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) start();
         })();
