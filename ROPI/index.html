@@ -115,16 +115,60 @@
       <p>Imitation learning from observation requires the learner to follow an expert demonstration without access to expert actions. However, matching observations alone may ignore the order in which behaviors occur, while rigid temporal constraints can exclude valid correspondences when execution speeds vary or motion phases repeat.</p>
       <p>We introduce <strong>Relative Order-Preserving Imitation (ROPI)</strong>, a soft order-preserving approach based on regularized optimal transport. An inverse-difference moment encourages correspondences between compatible relative stages, while a structured KL regularizer preserves plausible asynchronous matches. For periodic behavior, a multi-band temporal prior captures phase-equivalent correspondences across cycles. Experiments on 20 continuous-control tasks show strong final performance and faster convergence.</p>
     </div></section>
-    <section class="soft" id="method"><div class="container"><h2>Core Idea</h2>
-      <p class="intro">Preserve the order that matters, without requiring the learner to follow the expert at exactly the same speed.</p>
-      <!-- Replace this block with the method overview figure. -->
-      <div class="media" role="img" aria-label="Method overview figure placeholder"><span>Method overview</span></div>
-      <div class="cards">
-        <article class="card"><span class="tag">Temporal structure</span><h3>Soft relative order</h3><p>An inverse-difference moment favors matches at similar normalized stages, without imposing a hard alignment path.</p></article>
-        <article class="card"><span class="tag">Flexible matching</span><h3>Structured transport</h3><p>A KL regularizer shapes the transport plan around a temporal prior while retaining asynchronous alternatives.</p></article>
-        <article class="card"><span class="tag">Periodic motion</span><h3>Across motion cycles</h3><p>A multi-band temporal prior accounts for phase-equivalent observations across repeated cycles.</p></article>
+    <section class="soft" id="method"><div class="container"><h2>Method Overview</h2>
+      <p class="intro">Inspect the temporal structure, choose an appropriate prior, and turn soft correspondences into rewards.</p>
+      <style>
+        .method-panel {background:#fff;border:1px solid #dce6ef;border-radius:18px;padding:28px;box-shadow:0 12px 32px rgba(38,68,96,.06);}
+        .method-step {display:flex;align-items:center;gap:10px;margin:0 0 12px;color:#1766a4;font-size:.76rem;letter-spacing:.11em;font-weight:800;text-transform:uppercase;}
+        .step-num {display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e9f4fc;color:#1766a4;letter-spacing:0;}
+        .method-panel h3 {font-size:1.28rem;margin:0 0 7px;color:#1c344b;}
+        .method-panel p {font-size:.91rem;color:#536b80;line-height:1.65;margin:0;}
+        .heatmap-frame {margin:22px auto 0;max-width:820px;background:#fff;border:1px solid #e1e9ef;border-radius:12px;padding:12px;}
+        .heatmap-frame img {display:block;width:100%;height:auto;}
+        .method-caption {text-align:center;max-width:800px;margin:10px auto 0!important;font-size:.82rem!important;}
+        .method-connector {text-align:center;font-size:1.5rem;color:#8eacc3;line-height:1.2;margin:10px 0;}
+        .method-branches {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+        .branch {border-radius:16px;border:1px solid #d7e7f1;background:#f6fbff;padding:22px;min-width:0;}
+        .branch.periodic {background:#f9f7ff;border-color:#e5def4;}
+        .branch-tag {font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#12679d;}
+        .branch.periodic .branch-tag {color:#7756a4;}
+        .branch h4 {margin:4px 0 6px;font-size:1.08rem;color:#243b52;}
+        .branch p {font-size:.86rem;color:#526b80;line-height:1.55;margin:0 0 10px;}
+        .formula {background:white;border:1px solid #e4ebf1;border-radius:10px;padding:12px;margin:9px 0;overflow-x:auto;text-align:center;color:#142f49;line-height:1.4;}
+        .formula math {font-size:1rem;white-space:nowrap;}
+        .equation-label {font-size:.73rem;font-weight:750;color:#73889a;text-align:left;display:block;margin-bottom:4px;}
+        .shared-objective {background:#eef6fc;border-color:#d5e8f7;margin-top:16px;}
+        .shared-objective .formula {background:#fff;}
+        .symbol-note {margin-top:10px!important;font-size:.83rem!important;}
+        @media(max-width:700px) {.method-panel{padding:19px}.method-branches{grid-template-columns:1fr}.branch{padding:18px}.heatmap-frame{padding:4px}}
+      </style>
+      <div class="method-panel">
+        <div class="method-step"><span class="step-num">1</span> Inspect temporal structure</div>
+        <h3>From expert trajectories to task structure</h3>
+        <p>Expert-to-expert transport patterns help distinguish predominantly non-periodic progress from repeated motion phases. A dominant diagonal suggests ordered progress; multiple parallel bands suggest recurring phases.</p>
+        <figure class="heatmap-frame"><img src="ropi-transport-heatmaps.png" alt="Expert-to-expert transport heatmaps for Assembly and Hammer, showing a dominant diagonal, and Hopper and Walker2d, showing multiple parallel bands."></figure>
+        <p class="method-caption">Assembly and Hammer: non-periodic examples. Hopper and Walker2d: periodic examples. Color scales are shown separately for each plot.</p>
+        <div class="method-connector" aria-hidden="true">↓</div>
+        <div class="method-step"><span class="step-num">2</span> Select temporal structure</div>
+        <div class="method-branches">
+          <article class="branch"><span class="branch-tag">Ordered progress</span><h4>Non-periodic tasks</h4><p>Favor matches at similar normalized stages, using a single-band Gaussian prior.</p>
+            <div class="formula"><span class="equation-label">Relative order · Eqs. (6)–(7)</span><math display="block"><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mi>i</mi><mi>n</mi></mfrac><mo>−</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo>,</mo><mspace width="0.7em"/><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math><math display="block"><mi>I</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><mi>S</mi><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub></math></div>
+            <div class="formula"><span class="equation-label">Single-band prior · Eq. (10)</span><math display="block"><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>Z</mi></mfrac><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><mfrac><msubsup><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow><mo>,</mo><mspace width="0.5em"/><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow><msqrt><mrow><msup><mi>n</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>+</mo><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup></mrow></msqrt></mfrac></math></div>
+          </article>
+          <article class="branch periodic"><span class="branch-tag">Repeated motion</span><h4>Periodic tasks</h4><p>Estimate a period and allow matching across phase-equivalent cycles.</p>
+            <div class="formula"><span class="equation-label">Cycle-aware order · Eqs. (17)–(18)</span><math display="block"><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><munder><mi>min</mi><mrow><mi>c</mi><mo>∈</mo><mi>𝒞</mi></mrow></munder><mo>|</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mi>c</mi><mi>ρ</mi><mo>|</mo><mo>,</mo><mspace width="0.5em"/><mi>ρ</mi><mo>=</mo><mi>L</mi><mo>/</mo><mi>m</mi></math><math display="block"><msubsup><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>)</mo></mrow><mn>2</mn></msup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="0.5em"/><msup><mi>I</mi><mtext>cyc</mtext></msup><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><msup><mi>S</mi><mtext>cyc</mtext></msup><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub></math></div>
+            <div class="formula"><span class="equation-label">Multi-band prior · Eq. (19)</span><math display="block"><msubsup><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><mfrac><mn>1</mn><msup><mi>Z</mi><mtext>cyc</mtext></msup></mfrac><munder><mo>∑</mo><mrow><mi>c</mi><mo>∈</mo><mi>𝒞</mi></mrow></munder><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><mfrac><msup><mrow><mo>(</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mi>c</mi><mi>ρ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo>(</mo><msup><mi>n</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>+</mo><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow></math></div>
+            <p>L is the estimated period; 𝒞 contains candidate cycle offsets.</p>
+          </article>
+        </div>
+        <div class="method-connector" aria-hidden="true">↓</div>
+        <div class="method-step"><span class="step-num">3</span> Compute alignment and reward</div>
+        <h3>One transport objective, two temporal structures</h3>
+        <p>Use the non-periodic terms or substitute their cycle-aware counterparts, then solve the same soft order-aware transport problem.</p>
+        <div class="formula shared-objective"><span class="equation-label">Soft order-preserving transport · Eq. (8)</span><math display="block"><msup><mi>T</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg min</mi><mrow><mi>T</mi><mo>∈</mo><mi>Π</mi></mrow></munder><msub><mrow><mo>⟨</mo><mi>D</mi><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub><mo>−</mo><msub><mi>λ</mi><mn>1</mn></msub><mi>I</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mi>KL</mi><mo>(</mo><mi>T</mi><mo>∥</mo><mi>P</mi><mo>)</mo></math></div>
+        <div class="formula"><span class="equation-label">Observation-based surrogate reward · Eq. (13)</span><math display="block"><msub><mover><mi>r</mi><mo>~</mo></mover><mi>t</mi></msub><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>D</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><msubsup><mi>T</mi><mrow><mi>t</mi><mi>j</mi></mrow><mo>∗</mo></msubsup></math></div>
+        <p class="symbol-note"><strong>D</strong> is the observation dissimilarity matrix, <strong>T*</strong> the learned transport plan, and <strong>n, m</strong> the learner and expert sequence lengths. The reward trains the learner's policy; temporal regularizers shape the alignment rather than being added directly to the reward.</p>
       </div>
-      <div class="prose"><p>The resulting transport plan defines observation-based rewards, which are used to optimize the learner's policy. This makes temporal information useful for imitation without requiring expert actions.</p></div>
     </div></section>
     <section id="experiments"><div class="container"><h2>Experiments</h2>
       <div class="prose"><p>We evaluate ROPI on 16 Meta-World manipulation tasks and four MuJoCo locomotion tasks. These benchmarks cover both structured task progression and periodic behavior. We report success rates for Meta-World, normalized returns for MuJoCo, and learning-curve area under the curve (AUC) for sample efficiency.</p></div>
