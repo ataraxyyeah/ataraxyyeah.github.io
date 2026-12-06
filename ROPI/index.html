@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ROPI: Soft Order-Preserving Imitation Learning from Observations, AAAI 2027.">
+  <title>ROPI | Soft Order-Preserving Imitation Learning from Observations</title>
+  <style>
+    :root { color-scheme: light; --ink:#192433; --muted:#596b7d; --blue:#1766a4; --line:#dce5ed; --pale:#f4f8fb; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:#fff; color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:17px; line-height:1.75; }
+    a { color:var(--blue); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .container { width:min(100% - 40px, 1000px); margin:0 auto; }
+    .topbar { border-bottom:1px solid #edf1f5; }
+    .topbar-inner { min-height:58px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { color:var(--ink); font-weight:800; letter-spacing:.1em; font-size:.85rem; }
+    .toplink { color:var(--muted); font-size:.9rem; }
+    .hero { text-align:center; padding:67px 0 34px; }
+    .venue { display:inline-block; color:var(--blue); background:#edf5fb; padding:4px 14px; border-radius:99px; font-size:.82rem; font-weight:750; letter-spacing:.07em; }
+    h1 { max-width:1000px; margin:20px auto 20px; font-size:clamp(2.1rem,5vw,3.65rem); line-height:1.14; letter-spacing:-.04em; font-weight:760; }
+    .authors { font-size:1.15rem; margin:0 0 3px; color:#28445d; }
+    .authors span { display:inline-block; margin:0 .35em; }
+    sup { font-size:.7em; }
+    .notes { color:var(--muted); font-size:.9rem; margin:4px 0 19px; }
+    .actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+    .action { background:#273746; color:#fff; display:inline-block; border-radius:25px; padding:8px 21px; font-size:.91rem; font-weight:650; }
+    .action:hover { background:#1766a4; text-decoration:none; }
+    .action.pending { background:#edf1f4; color:#768696; }
+    .teaser { padding:0 0 20px; }
+    .media { border:1.5px dashed #c9d6e1; border-radius:12px; background:#f8fafc; display:grid; place-items:center; min-height:280px; text-align:center; color:#8293a3; padding:20px; }
+    .media.wide { min-height:330px; }
+    .media.video { min-height:230px; }
+    .media span { font-size:.9rem; font-weight:600; letter-spacing:.02em; }
+    .caption { color:var(--muted); font-size:.95rem; margin:14px auto 0; max-width:900px; text-align:center; }
+    section { padding:42px 0; }
+    section.soft { background:var(--pale); }
+    h2 { margin:0 0 20px; font-size:2rem; line-height:1.2; letter-spacing:-.025em; text-align:center; }
+    h3 { margin:0 0 8px; font-size:1.2rem; line-height:1.35; }
+    p { margin:0 0 17px; }
+    .prose { max-width:860px; margin:0 auto; }
+    .prose p:last-child { margin-bottom:0; }
+    .intro { text-align:center; max-width:820px; margin:0 auto 24px; color:#42556a; }
+    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:29px 0; }
+    .card { border:1px solid var(--line); border-radius:12px; padding:23px; background:#fff; }
+    .card .tag { color:var(--blue); font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
+    .card h3 { margin-top:8px; }
+    .card p { margin:0; color:var(--muted); font-size:.94rem; line-height:1.6; }
+    .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:28px 0 14px; }
+    .metric { text-align:center; background:#fff; border:1px solid var(--line); border-radius:12px; padding:19px 12px; }
+    .metric strong { display:block; color:var(--blue); font-size:1.9rem; line-height:1.2; }
+    .metric span { display:block; font-size:.87rem; color:var(--muted); margin-top:6px; line-height:1.5; }
+    .footnote { text-align:center; font-size:.84rem; color:var(--muted); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:24px; }
+    .grid2 h3 { text-align:center; margin-top:15px; }
+    .grid2 p { text-align:center; color:var(--muted); font-size:.93rem; }
+    .citation { background:#f4f7fa; border:1px solid var(--line); padding:20px 24px; border-radius:10px; overflow:auto; font-size:.9rem; line-height:1.7; }
+    footer { border-top:1px solid #edf1f5; text-align:center; padding:30px 20px 38px; color:var(--muted); font-size:.85rem; }
+    @media(max-width:700px) { .hero { padding-top:48px; } .cards,.metrics,.grid2 { grid-template-columns:1fr; } .media.wide { min-height:230px; } section { padding:34px 0; } .metric { padding:15px; } }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Project navigation"><div class="container topbar-inner"><a class="brand" href="#top">ROPI</a><a class="toplink" href="/publications/">Publications</a></div></nav>
+  <header class="hero container" id="top">
+    <span class="venue">AAAI 2027</span>
+    <h1>Soft Order-Preserving Imitation Learning from Observations</h1>
+    <p class="authors"><span>Chenyu Wang<sup>*</sup></span><span>Tingting Long<sup>*</sup></span><span>Sheng Yue<sup>†</sup></span></p>
+    <p class="notes"><sup>*</sup> Equal contribution &nbsp; &nbsp; <sup>†</sup> Corresponding author</p>
+    <div class="actions"><span class="action pending">Paper · Coming soon</span><span class="action pending">Code · Coming soon</span><a class="action" href="#citation">Citation</a></div>
+  </header>
+  <main>
+    <div class="container teaser">
+      <!-- Replace this block with the project teaser image or video. -->
+      <div class="media wide" role="img" aria-label="Project overview media placeholder"><span>Project overview</span></div>
+      <p class="caption">ROPI learns from observation sequences by softly encouraging temporal order while allowing the expert and learner to progress at different speeds.</p>
+    </div>
+    <section id="abstract"><div class="container prose"><h2>Abstract</h2>
+      <p>Imitation learning from observation requires the learner to follow an expert demonstration without access to expert actions. However, matching observations alone may ignore the order in which behaviors occur, while rigid temporal constraints can exclude valid correspondences when execution speeds vary or motion phases repeat.</p>
+      <p>We introduce <strong>Relative Order-Preserving Imitation (ROPI)</strong>, a soft order-preserving approach based on regularized optimal transport. An inverse-difference moment encourages correspondences between compatible relative stages, while a structured KL regularizer preserves plausible asynchronous matches. For periodic behavior, a multi-band temporal prior captures phase-equivalent correspondences across cycles. Experiments on 20 continuous-control tasks show strong final performance and faster convergence.</p>
+    </div></section>
+    <section class="soft" id="method"><div class="container"><h2>Core Idea</h2>
+      <p class="intro">Preserve the order that matters, without requiring the learner to follow the expert at exactly the same speed.</p>
+      <!-- Replace this block with the method overview figure. -->
+      <div class="media" role="img" aria-label="Method overview figure placeholder"><span>Method overview</span></div>
+      <div class="cards">
+        <article class="card"><span class="tag">Temporal structure</span><h3>Soft relative order</h3><p>An inverse-difference moment favors matches at similar normalized stages, without imposing a hard alignment path.</p></article>
+        <article class="card"><span class="tag">Flexible matching</span><h3>Structured transport</h3><p>A KL regularizer shapes the transport plan around a temporal prior while retaining asynchronous alternatives.</p></article>
+        <article class="card"><span class="tag">Periodic motion</span><h3>Across motion cycles</h3><p>A multi-band temporal prior accounts for phase-equivalent observations across repeated cycles.</p></article>
+      </div>
+      <div class="prose"><p>The resulting transport plan defines observation-based rewards, which are used to optimize the learner's policy. This makes temporal information useful for imitation without requiring expert actions.</p></div>
+    </div></section>
+    <section id="experiments"><div class="container"><h2>Experiments</h2>
+      <div class="prose"><p>We evaluate ROPI on 16 Meta-World manipulation tasks and four MuJoCo locomotion tasks. These benchmarks cover both structured task progression and periodic behavior. We report success rates for Meta-World, normalized returns for MuJoCo, and learning-curve area under the curve (AUC) for sample efficiency.</p></div>
+      <div class="metrics"><div class="metric"><strong>20</strong><span>continuous-control tasks<br>across two benchmarks</span></div><div class="metric"><strong>87.2%</strong><span>average final success rate<br>on Meta-World</span></div><div class="metric"><strong>95.4%</strong><span>average normalized final return<br>on MuJoCo</span></div></div>
+      <p class="footnote">Results are reported in the paper under its experimental settings.</p>
+      <!-- Replace these blocks with the experiment figures. -->
+      <div class="grid2"><div><div class="media" role="img" aria-label="Meta-World results figure placeholder"><span>Meta-World results</span></div><h3>Manipulation</h3><p>Learning curves and task-level comparisons.</p></div><div><div class="media" role="img" aria-label="MuJoCo results figure placeholder"><span>MuJoCo results</span></div><h3>Locomotion</h3><p>Results on periodic control tasks.</p></div></div>
+    </div></section>
+    <section class="soft" id="videos"><div class="container"><h2>Demonstrations</h2><p class="intro">Qualitative examples of the learned behaviors.</p>
+      <!-- Replace these blocks with demonstration videos. -->
+      <div class="grid2"><div><div class="media video" role="img" aria-label="Manipulation video placeholder"><span>Manipulation video</span></div></div><div><div class="media video" role="img" aria-label="Locomotion video placeholder"><span>Locomotion video</span></div></div></div>
+    </div></section>
+    <section id="citation"><div class="container prose"><h2>Citation</h2><p>Chenyu Wang, Tingting Long, and Sheng Yue. <em>Soft Order-Preserving Imitation Learning from Observations.</em> AAAI, 2027.</p></div></section>
+  </main>
+  <footer>ROPI · AAAI 2027 &nbsp; | &nbsp; <a href="/publications/">Publications</a></footer>
+</body>
+</html>
