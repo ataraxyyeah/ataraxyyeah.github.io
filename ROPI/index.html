@@ -71,10 +71,48 @@
   </header>
   <main>
     <div class="container teaser">
-      <video controls autoplay muted loop playsinline preload="metadata" aria-label="Animated overview comparing expert and learner execution and showing the gradual appearance of transport-plan matches" style="display:block;width:100%;height:auto;border-radius:12px;background:#fff;">
-        <source src="ropi-motivation.mp4" type="video/mp4">
-        Your browser does not support embedded video.
-      </video>
+      <style>
+        .timing-title { text-align:center; font-size:1.15rem; font-weight:700; margin:0 0 14px; }
+        .rollout-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:700px; margin:0 auto; }
+        .rollout-pair figure { margin:0; text-align:center; }
+        .rollout-pair figcaption { font-weight:700; color:#263d50; margin:0 0 8px; }
+        .rollout-pair video { display:block; width:100%; aspect-ratio:1; object-fit:contain; background:#f2f5f8; border-radius:8px; }
+        .replay-row { text-align:center; margin:13px 0 22px; }
+        .replay-row button { border:1px solid #ccd9e4; border-radius:20px; background:#fff; color:#263d50; padding:7px 16px; font:inherit; font-size:.85rem; cursor:pointer; }
+        .alignment-crop { position:relative; width:100%; aspect-ratio:1650 / 375; overflow:hidden; }
+        .alignment-crop video { position:absolute; width:100%; height:auto; top:-196%; left:0; }
+        .demo-credit { text-align:center; max-width:850px; margin:12px auto 0; color:#596b7d; font-size:.83rem; line-height:1.5; }
+        @media(max-width:500px) { .rollout-pair { gap:12px; } .rollout-pair figcaption { font-size:.86rem; } }
+      </style>
+      <p class="timing-title">The same task can be performed at different speeds</p>
+      <div class="rollout-pair">
+        <figure><figcaption>Expert demonstration</figcaption><video id="expert-rollout" muted playsinline preload="auto" aria-label="Meta-World assembly expert demonstration"><source src="https://tsagkas.github.io/afa/assets/videos/demos/assembly-v2.mp4" type="video/mp4"></video></figure>
+        <figure><figcaption>Learned policy rollout</figcaption><video id="learner-rollout" muted playsinline preload="auto" aria-label="Meta-World assembly learned-policy rollout"><source src="https://tsagkas.github.io/afa/assets/videos/failures_light/assembly_afa.mp4" type="video/mp4"></video></figure>
+      </div>
+      <div class="replay-row"><button type="button" id="replay-rollouts">Replay both videos</button></div>
+      <div class="alignment-crop" aria-label="Illustration of rigid, ROPI, and ideal transport plans">
+        <video autoplay muted loop playsinline preload="metadata" aria-label="Animated transport plans with matching cells gradually appearing"><source src="ropi-motivation.mp4" type="video/mp4"></video>
+      </div>
+      <p class="demo-credit">Illustrative Meta-World Assembly recordings from <a href="https://tsagkas.github.io/afa/" target="_blank" rel="noopener noreferrer">Tsagkas et al., Attentive Feature Aggregation</a>: an expert demonstration and an AFA policy rollout, not ROPI results. Playback rates are adjusted to illustrate timing differences; the transport plans are schematic.</p>
+      <script>
+        (() => {
+          const expert = document.getElementById('expert-rollout');
+          const learner = document.getElementById('learner-rollout');
+          const replay = document.getElementById('replay-rollouts');
+          let timer;
+          function start() {
+            clearTimeout(timer);
+            for (const video of [expert, learner]) { video.pause(); video.currentTime = 0; }
+            expert.playbackRate = 1.6;
+            learner.playbackRate = 0.45;
+            expert.play().catch(() => {});
+            learner.play().catch(() => {});
+          }
+          learner.addEventListener('ended', () => { timer = setTimeout(start, 1200); });
+          replay.addEventListener('click', start);
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+        })();
+      </script>
       <p class="caption">ROPI learns from observation sequences by softly encouraging temporal order while allowing the expert and learner to progress at different speeds.</p>
     </div>
     <section id="abstract"><div class="container prose"><h2>Abstract</h2>
