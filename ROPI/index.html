@@ -33,6 +33,7 @@
     .media.wide { min-height:330px; }
     .media.video { min-height:230px; }
     .media span { font-size:.9rem; font-weight:600; letter-spacing:.02em; }
+    .tex-source,.tex-inline {display:none;} .mathjax-ready .tex-source {display:block;} .mathjax-ready .tex-inline {display:inline;} .mathjax-ready .math-fallback {display:none;}
     .caption { color:var(--muted); font-size:.95rem; margin:14px auto 0; max-width:900px; text-align:center; }
     section { padding:42px 0; }
     section.soft { background:var(--pale); }
@@ -59,6 +60,17 @@
     footer { border-top:1px solid #edf1f5; text-align:center; padding:30px 20px 38px; color:var(--muted); font-size:.85rem; }
     @media(max-width:700px) { .hero { padding-top:48px; } .cards,.metrics,.grid2 { grid-template-columns:1fr; } .media.wide { min-height:230px; } section { padding:34px 0; } .metric { padding:15px; } }
   </style>
+  <script>
+    window.MathJax = {
+      startup: {
+        ready: () => {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => document.documentElement.classList.add('mathjax-ready')).catch(() => {});
+        }
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
   <nav class="topbar" aria-label="Project navigation"><div class="container topbar-inner"><a class="brand" href="#top">ROPI</a><a class="toplink" href="/publications/">Publications</a></div></nav>
@@ -154,22 +166,46 @@
         <div class="method-step"><span class="step-num">2</span> Select temporal structure</div>
         <div class="method-branches">
           <article class="branch"><span class="branch-tag">Ordered progress</span><h4>Non-periodic tasks</h4><p>Favor matches at similar normalized stages, using a single-band Gaussian prior.</p>
-            <div class="formula"><span class="equation-label">Relative order · Eqs. (6)–(7)</span><math display="block"><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mi>i</mi><mi>n</mi></mfrac><mo>−</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo>,</mo><mspace width="0.7em"/><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math><math display="block"><mi>I</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><mi>S</mi><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub></math></div>
-            <div class="formula"><span class="equation-label">Single-band prior · Eq. (10)</span><math display="block"><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>Z</mi></mfrac><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><mfrac><msubsup><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow><mo>,</mo><mspace width="0.5em"/><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow><msqrt><mrow><msup><mi>n</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>+</mo><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup></mrow></msqrt></mfrac></math></div>
+            <div class="formula"><span class="equation-label">Relative order</span><div class="tex-source">\[
+\delta_{ij} = \frac{i}{n} - \frac{j}{m},\quad
+S_{ij} = (1 + \delta_{ij}^{2})^{-1}
+\]
+\[
+I(T) = \langle S,T\rangle_F
+\]</div><div class="math-fallback"><math display="block"><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mi>i</mi><mi>n</mi></mfrac><mo>−</mo><mfrac><mi>j</mi><mi>m</mi></mfrac><mo>,</mo><mspace width="0.7em"/><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math><math display="block"><mi>I</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><mi>S</mi><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub></math></div></div>
+            <div class="formula"><span class="equation-label">Single-band prior</span><div class="tex-source">\[
+P_{ij} = \frac{1}{Z}\exp\!\left(-\frac{\ell_{ij}^{2}}{2\sigma^{2}}\right),\quad
+\ell_{ij} = \frac{|\delta_{ij}|}{\sqrt{n^{-2}+m^{-2}}}
+\]</div><div class="math-fallback"><math display="block"><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>Z</mi></mfrac><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><mfrac><msubsup><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow><mo>,</mo><mspace width="0.5em"/><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow><msqrt><mrow><msup><mi>n</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>+</mo><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup></mrow></msqrt></mfrac></math></div></div>
           </article>
           <article class="branch periodic"><span class="branch-tag">Repeated motion</span><h4>Periodic tasks</h4><p>Estimate a period and allow matching across phase-equivalent cycles.</p>
-            <div class="formula"><span class="equation-label">Cycle-aware order · Eqs. (17)–(18)</span><math display="block"><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><munder><mi>min</mi><mrow><mi>c</mi><mo>∈</mo><mi>𝒞</mi></mrow></munder><mo>|</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mi>c</mi><mi>ρ</mi><mo>|</mo><mo>,</mo><mspace width="0.5em"/><mi>ρ</mi><mo>=</mo><mi>L</mi><mo>/</mo><mi>m</mi></math><math display="block"><msubsup><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>)</mo></mrow><mn>2</mn></msup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="0.5em"/><msup><mi>I</mi><mtext>cyc</mtext></msup><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><msup><mi>S</mi><mtext>cyc</mtext></msup><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub></math></div>
-            <div class="formula"><span class="equation-label">Multi-band prior · Eq. (19)</span><math display="block"><msubsup><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><mfrac><mn>1</mn><msup><mi>Z</mi><mtext>cyc</mtext></msup></mfrac><munder><mo>∑</mo><mrow><mi>c</mi><mo>∈</mo><mi>𝒞</mi></mrow></munder><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><mfrac><msup><mrow><mo>(</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mi>c</mi><mi>ρ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo>(</mo><msup><mi>n</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>+</mo><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow></math></div>
-            <p>L is the estimated period; 𝒞 contains candidate cycle offsets.</p>
+            <div class="formula"><span class="equation-label">Cycle-aware order</span><div class="tex-source">\[
+\delta_{ij}^{\mathrm{cyc}} = \min_{c\in\mathcal{C}}|\delta_{ij}-c\rho|,\quad \rho=L/m
+\]
+\[
+S_{ij}^{\mathrm{cyc}} = (1+(\delta_{ij}^{\mathrm{cyc}})^2)^{-1},\quad
+I^{\mathrm{cyc}}(T) = \langle S^{\mathrm{cyc}},T\rangle_F
+\]</div><div class="math-fallback"><math display="block"><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><munder><mi>min</mi><mrow><mi>c</mi><mo>∈</mo><mi>𝒞</mi></mrow></munder><mo>|</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mi>c</mi><mi>ρ</mi><mo>|</mo><mo>,</mo><mspace width="0.5em"/><mi>ρ</mi><mo>=</mo><mi>L</mi><mo>/</mo><mi>m</mi></math><math display="block"><msubsup><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><msubsup><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>)</mo></mrow><mn>2</mn></msup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="0.5em"/><msup><mi>I</mi><mtext>cyc</mtext></msup><mo>(</mo><mi>T</mi><mo>)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><msup><mi>S</mi><mtext>cyc</mtext></msup><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub></math></div></div>
+            <div class="formula"><span class="equation-label">Multi-band prior</span><div class="tex-source">\[
+P_{ij}^{\mathrm{cyc}} = \frac{1}{Z^{\mathrm{cyc}}}
+\sum_{c\in\mathcal{C}}
+\exp\!\left(-\frac{(\delta_{ij}-c\rho)^2}{2\sigma^2(n^{-2}+m^{-2})}\right)
+\]</div><div class="math-fallback"><math display="block"><msubsup><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>cyc</mtext></msubsup><mo>=</mo><mfrac><mn>1</mn><msup><mi>Z</mi><mtext>cyc</mtext></msup></mfrac><munder><mo>∑</mo><mrow><mi>c</mi><mo>∈</mo><mi>𝒞</mi></mrow></munder><mi>exp</mi><mo>⁡</mo><mrow><mo>(</mo><mo>−</mo><mfrac><msup><mrow><mo>(</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mi>c</mi><mi>ρ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo>(</mo><msup><mi>n</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>+</mo><msup><mi>m</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow></math></div></div>
+            <p><span class="tex-inline">\(L\)</span><span class="math-fallback">L</span> is the estimated period; <span class="tex-inline">\(\mathcal{C}\)</span><span class="math-fallback">𝒞</span> contains candidate cycle offsets.</p>
           </article>
         </div>
         <div class="method-connector" aria-hidden="true">↓</div>
         <div class="method-step"><span class="step-num">3</span> Compute alignment and reward</div>
         <h3>One transport objective, two temporal structures</h3>
         <p>Use the non-periodic terms or substitute their cycle-aware counterparts, then solve the same soft order-aware transport problem.</p>
-        <div class="formula shared-objective"><span class="equation-label">Soft order-preserving transport · Eq. (8)</span><math display="block"><msup><mi>T</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg min</mi><mrow><mi>T</mi><mo>∈</mo><mi>Π</mi></mrow></munder><msub><mrow><mo>⟨</mo><mi>D</mi><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub><mo>−</mo><msub><mi>λ</mi><mn>1</mn></msub><mi>I</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mi>KL</mi><mo>(</mo><mi>T</mi><mo>∥</mo><mi>P</mi><mo>)</mo></math></div>
-        <div class="formula"><span class="equation-label">Observation-based surrogate reward · Eq. (13)</span><math display="block"><msub><mover><mi>r</mi><mo>~</mo></mover><mi>t</mi></msub><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>D</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><msubsup><mi>T</mi><mrow><mi>t</mi><mi>j</mi></mrow><mo>∗</mo></msubsup></math></div>
-        <p class="symbol-note"><strong>D</strong> is the observation dissimilarity matrix, <strong>T*</strong> the learned transport plan, and <strong>n, m</strong> the learner and expert sequence lengths. The reward trains the learner's policy; temporal regularizers shape the alignment rather than being added directly to the reward.</p>
+        <div class="formula shared-objective"><span class="equation-label">Soft order-preserving transport</span><div class="tex-source">\[
+T^{*}=\underset{T\in\Pi}{\arg\min}\,\langle D,T\rangle_F
+-\lambda_{1}I(T)+\lambda_{2}\operatorname{KL}(T\Vert P)
+\]</div><div class="math-fallback"><math display="block"><msup><mi>T</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg min</mi><mrow><mi>T</mi><mo>∈</mo><mi>Π</mi></mrow></munder><msub><mrow><mo>⟨</mo><mi>D</mi><mo>,</mo><mi>T</mi><mo>⟩</mo></mrow><mi>F</mi></msub><mo>−</mo><msub><mi>λ</mi><mn>1</mn></msub><mi>I</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mi>KL</mi><mo>(</mo><mi>T</mi><mo>∥</mo><mi>P</mi><mo>)</mo></math></div></div>
+        <div class="formula"><span class="equation-label">Observation-based surrogate reward</span><div class="tex-source">\[
+\widetilde{r}_{t}=-\sum_{j=1}^{m}D_{tj}T_{tj}^{*}
+\]</div><div class="math-fallback"><math display="block"><msub><mover><mi>r</mi><mo>~</mo></mover><mi>t</mi></msub><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>D</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><msubsup><mi>T</mi><mrow><mi>t</mi><mi>j</mi></mrow><mo>∗</mo></msubsup></math></div></div>
+        <p class="symbol-note"><span class="tex-inline">\(D\)</span><span class="math-fallback"><strong>D</strong></span> is the observation dissimilarity matrix, <span class="tex-inline">\(T^*\)</span><span class="math-fallback"><strong>T*</strong></span> the learned transport plan, and <span class="tex-inline">\(n,m\)</span><span class="math-fallback"><strong>n, m</strong></span> the learner and expert sequence lengths. The reward trains the learner's policy; temporal regularizers shape the alignment rather than being added directly to the reward.</p>
       </div>
     </div></section>
     <section id="experiments"><div class="container"><h2>Experiments</h2>
@@ -249,6 +285,7 @@
   <footer>ROPI · AAAI 2027 &nbsp; | &nbsp; <a href="/publications/">Publications</a></footer>
 </body>
 </html>
+
 
 
 
