@@ -1,0 +1,101 @@
+---
+layout: single
+title: "Travel Map"
+permalink: /travel/
+author_profile: false
+---
+<style>
+.travel-intro { color:#586c77; margin-bottom:1.3rem; }
+.travel-card { margin:1.6rem 0 2.2rem; border:1px solid #dce6e5; border-radius:16px; background:#fff; overflow:hidden; box-shadow:0 8px 28px rgba(24,55,66,.06); }
+.travel-card header { padding:1.35rem 1.5rem .4rem; }
+.travel-card h2 { margin:0 0 .3rem; border:0; font-size:1.35rem; }
+.travel-card header p { margin:0; font-size:.88rem; color:#63747c; }
+.travel-map { width:100%; height:auto; display:block; background:#f5faf9; }
+.travel-map path { fill:#dce6e6; stroke:#fff; stroke-width:.65; vector-effect:non-scaling-stroke; cursor:pointer; transition:fill .16s; }
+.travel-map path.visited { fill:#4a988d; }
+.travel-map path:hover,.travel-map path:focus { fill:#e6a868; outline:none; }
+.travel-legend { display:flex; align-items:center; gap:.55rem; color:#5d6f76; font-size:.78rem; padding:.65rem 1.5rem 1rem; }
+.travel-legend span { display:inline-block; width:12px; height:12px; border-radius:3px; background:#4a988d; }
+.travel-countries { display:flex; flex-wrap:wrap; gap:.4rem; padding:0 1.5rem 1.2rem; }
+.travel-countries button { border:1px solid #cfe2df; color:#32675f; background:#f3f9f7; border-radius:999px; padding:.2rem .65rem; font:inherit; font-size:.73rem; cursor:pointer; }
+.travel-tooltip { position:fixed; z-index:1000; width:215px; background:#fff; color:#20363a; border:1px solid #e1e9e7; border-radius:12px; padding:10px; box-shadow:0 10px 30px rgba(16,43,46,.2); pointer-events:none; font-size:.8rem; }
+.travel-tooltip[hidden] { display:none; }
+.travel-tooltip strong { display:block; padding:1px 3px 3px; font-size:.9rem; }
+.travel-tooltip img { display:block; width:100%; height:130px; object-fit:cover; border-radius:7px; margin-bottom:7px; }
+.travel-tooltip small { color:#718187; padding:0 3px; }
+.travel-source { color:#75848a; font-size:.72rem; }
+.map-status { padding:1rem 1.5rem; color:#647a7d; font-size:.85rem; }
+@media(max-width:600px) { .travel-card header {padding:1rem 1rem .3rem;} .travel-legend {padding:.6rem 1rem 1rem;} .travel-countries {padding:0 1rem 1rem;} }
+</style>
+<p class="travel-intro">A little map of places I have visited. Hover over a place, or tap it on mobile, to explore.</p>
+<section class="travel-card" aria-labelledby="world-title">
+  <header><h2 id="world-title">Around the World</h2><p>Countries I have visited</p></header>
+  <div id="world-status" class="map-status">Loading map…</div>
+  <svg id="world-map" class="travel-map" viewBox="0 0 1000 500" role="img" aria-label="World map showing the countries I have visited"></svg>
+  <div class="travel-legend"><span></span> Visited</div>
+  <div class="travel-countries" id="country-list" aria-label="Visited countries"></div>
+</section>
+<section class="travel-card" aria-labelledby="china-title">
+  <header><h2 id="china-title">Across China</h2><p>Provinces and regions I have visited</p></header>
+  <div id="china-status" class="map-status">Loading map…</div>
+  <svg id="china-map" class="travel-map" viewBox="0 0 1000 650" role="img" aria-label="Map of China showing the provinces and regions I have visited"></svg>
+  <div class="travel-legend"><span></span> Visited</div>
+</section>
+<p class="travel-source">Map data: <a href="https://www.naturalearthdata.com/">Natural Earth</a> and <a href="https://github.com/BenPortner/geojson-atlas">GeoJSON Atlas</a>.</p>
+<div id="travel-tooltip" class="travel-tooltip" role="status" aria-live="polite" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+(function () {
+  const base = 'https://cdn.jsdelivr.net/gh/BenPortner/geojson-atlas@main/geojson/natural_earth/';
+  const urls = { world:base+'world/50m/ne_50m_admin_0_countries.geojson', china:base+'countries/10m/CN.geojson', hk:base+'countries/10m/HK.geojson', macau:base+'countries/10m/MO.geojson', taiwan:base+'countries/10m/TW.geojson' };
+  const countries = {CHN:'China',PHL:'Philippines',QAT:'Qatar',GBR:'United Kingdom',ITA:'Italy',GRC:'Greece',BEL:'Belgium'};
+  const notVisited = new Set(['CN-XJ','CN-XZ','CN-YN','CN-GX','CN-NX','CN-TW']);
+  // Add photographs here as a URL keyed by the country's ADM0_A3 or province's ISO code.
+  const photos = { world: {}, china: {} };
+  const tooltip = document.getElementById('travel-tooltip');
+  function showTip(name, visited, photo, event) {
+    tooltip.replaceChildren();
+    if (photo) { const img=document.createElement('img'); img.src=photo; img.alt='Travel photograph from '+name; tooltip.appendChild(img); }
+    const title=document.createElement('strong'); title.textContent=name; tooltip.appendChild(title);
+    const caption=document.createElement('small'); caption.textContent=visited ? (photo ? 'Visited' : 'Visited · Photo coming soon') : 'Not yet visited'; tooltip.appendChild(caption);
+    tooltip.hidden=false;
+    const box=event.currentTarget.getBoundingClientRect();
+    const x=event.clientX || box.left+box.width/2, y=event.clientY || box.top+box.height/2;
+    tooltip.style.left=Math.max(8,Math.min(innerWidth-tooltip.offsetWidth-8,x+14))+'px';
+    tooltip.style.top=Math.max(8,Math.min(innerHeight-tooltip.offsetHeight-8,y+14))+'px';
+  }
+  function hideTip() { tooltip.hidden=true; }
+  function addEvents(selection, getName, getVisited, getPhoto) {
+    selection.attr('tabindex',0).attr('role','button').attr('aria-label',d=>getName(d)+(getVisited(d)?', visited':''))
+      .on('pointerenter pointermove focus click',function(event,d){ showTip(getName(d),getVisited(d),getPhoto(d),event); })
+      .on('pointerleave blur',hideTip)
+      .on('keydown',function(event,d){if(event.key==='Enter'||event.key===' '){event.preventDefault();showTip(getName(d),getVisited(d),getPhoto(d),event);} if(event.key==='Escape')hideTip();});
+  }
+  function draw(svgId, featureCollection, width, height, nameOf, visitedOf, photoOf) {
+    const projection=d3.geoIdentity().reflectY(true).fitExtent([[12,12],[width-12,height-12]], featureCollection);
+    const path=d3.geoPath(projection);
+    const paths=d3.select(svgId).selectAll('path').data(featureCollection.features).join('path').attr('d',path).classed('visited',visitedOf);
+    addEvents(paths,nameOf,visitedOf,photoOf);
+  }
+  function group(data, name, code) {
+    return {type:'Feature',properties:{name_en:name,iso_3166_2:code},geometry:{type:'GeometryCollection',geometries:data.features.map(f=>f.geometry)}};
+  }
+  const getData=url=>fetch(url).then(r=>{if(!r.ok)throw new Error('Map unavailable');return r.json();});
+  Promise.all([getData(urls.world)]).then(([data])=>{
+    data.features=data.features.filter(f=>f.properties.ADM0_A3!=='ATA');
+    const key=f=>f.properties.ADM0_A3;
+    draw('#world-map',data,1000,500,f=>f.properties.NAME_EN||f.properties.NAME,f=>!!countries[key(f)],f=>photos.world[key(f)]);
+    document.getElementById('world-status').remove();
+    const list=document.getElementById('country-list');
+    Object.entries(countries).forEach(([code,name])=>{const button=document.createElement('button');button.type='button';button.textContent=name;button.addEventListener('click',e=>showTip(name,true,photos.world[code],e));button.addEventListener('blur',hideTip);list.appendChild(button);});
+  }).catch(()=>{document.getElementById('world-status').textContent='The world map could not be loaded. Please refresh the page.';});
+  Promise.all([getData(urls.china),getData(urls.hk),getData(urls.macau),getData(urls.taiwan)]).then(([cn,hk,mo,tw])=>{
+    cn.features=cn.features.filter(f=>f.properties.iso_3166_2!=='CN-X01~');
+    cn.features.push(group(hk,'Hong Kong','CN-HK'),group(mo,'Macau','CN-MO'),group(tw,'Taiwan','CN-TW'));
+    const key=f=>f.properties.iso_3166_2;
+    draw('#china-map',cn,1000,650,f=>f.properties.name_en||f.properties.name,f=>!notVisited.has(key(f)),f=>photos.china[key(f)]);
+    document.getElementById('china-status').remove();
+  }).catch(()=>{document.getElementById('china-status').textContent='The China map could not be loaded. Please refresh the page.';});
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.travel-map path, .travel-countries button'))hideTip();});
+})();
+</script>
