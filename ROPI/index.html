@@ -77,6 +77,8 @@
         .rollout-pair figure { margin:0; text-align:center; }
         .rollout-pair figcaption { font-weight:700; color:#263d50; margin:0 0 8px; }
         .rollout-pair video { display:block; width:100%; aspect-ratio:4 / 3; object-fit:contain; background:#f2f5f8; border-radius:8px; }
+        .expert-crop { aspect-ratio:4 / 3; overflow:hidden; border-radius:8px; }
+        .expert-crop video { transform:scale(1.1); transform-origin:center bottom; }
         .replay-row { text-align:center; margin:13px 0 22px; }
         .replay-row button { border:1px solid #ccd9e4; border-radius:20px; background:#fff; color:#263d50; padding:7px 16px; font:inherit; font-size:.85rem; cursor:pointer; }
         .alignment-crop { position:relative; width:100%; aspect-ratio:1650 / 375; overflow:hidden; }
@@ -86,10 +88,10 @@
       </style>
       <p class="timing-title">The same task can be performed at different speeds</p>
       <div class="rollout-pair">
-        <figure><figcaption>Expert (reference rollout)</figcaption><video id="expert-rollout" muted loop playsinline preload="auto" aria-label="Assembly reference rollout at original speed"><source src="assembly-reference.mp4" type="video/mp4"></video></figure>
-        <figure><figcaption>Learner (slowed replay)</figcaption><video id="learner-rollout" muted loop playsinline preload="auto" aria-label="The same assembly rollout slowed to illustrate a learner"><source src="assembly-slow.mp4" type="video/mp4"></video></figure>
+        <figure><figcaption>Expert</figcaption><div class="expert-crop"><video id="expert-rollout" muted loop playsinline preload="auto" aria-label="Assembly expert rollout at original speed"><source src="assembly-reference.mp4" type="video/mp4"></video></div></figure>
+        <figure><figcaption>Learner</figcaption><video id="learner-rollout" muted loop playsinline preload="auto" aria-label="Assembly learner rollout shown in slow motion"><source src="assembly-slow.mp4" type="video/mp4"></video></figure>
       </div>
-      <div class="replay-row"><button type="button" id="replay-rollouts">Replay both videos</button><p style="margin:4px 0 0;color:#596b7d;font-size:.8rem;">The learner view is a slowed replay of the same rollout.</p></div>
+      <div class="replay-row"><button type="button" id="replay-rollouts">Replay both videos</button><p style="margin:4px 0 0;color:#596b7d;font-size:.8rem;">The learner video is shown in slow motion.</p></div>
       <div class="alignment-crop" aria-label="Illustration of rigid, ROPI, and ideal transport plans">
         <video autoplay muted loop playsinline preload="metadata" aria-label="Animated transport plans with matching cells gradually appearing"><source src="ropi-motivation.mp4" type="video/mp4"></video>
       </div>
@@ -247,6 +249,7 @@
   <footer>ROPI · AAAI 2027 &nbsp; | &nbsp; <a href="/publications/">Publications</a></footer>
 </body>
 </html>
+
 
 
 
