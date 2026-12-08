@@ -51,7 +51,7 @@ author_profile: false
   const countries = {CHN:'China',PHL:'Philippines',QAT:'Qatar',GBR:'United Kingdom',ITA:'Italy',GRC:'Greece',BEL:'Belgium'};
   const notVisited = new Set(['CN-XJ','CN-XZ','CN-YN','CN-GX','CN-NX','CN-TW']);
   // Add photographs here as a URL keyed by the country's ADM0_A3 or province's ISO code.
-  const photos = { world: {}, china: {} };
+  const photos = { world: {}, china: { 'CN-MO': '/assets/macau.webp' } };
   const tooltip = document.getElementById('travel-tooltip');
   function showTip(name, visited, photo, event) {
     tooltip.replaceChildren();
@@ -94,6 +94,15 @@ author_profile: false
     cn.features.push(group(hk,'Hong Kong','CN-HK'),group(mo,'Macau','CN-MO'),group(tw,'Taiwan','CN-TW'));
     const key=f=>f.properties.iso_3166_2;
     draw('#china-map',cn,1000,650,f=>f.properties.name_en||f.properties.name,f=>!notVisited.has(key(f)),f=>photos.china[key(f)]);
+    const macau = cn.features.find(f=>key(f)==='CN-MO');
+    const macauPath = document.querySelector('#china-map path[aria-label="Macau, visited"]');
+    if (macau && macauPath) {
+      const bounds = macauPath.getBBox();
+      const marker = d3.select('#china-map').append('circle').datum(macau)
+        .attr('cx',bounds.x+bounds.width/2).attr('cy',bounds.y+bounds.height/2).attr('r',8)
+        .attr('fill','#4a988d').attr('stroke','#fff').attr('stroke-width',2).style('cursor','pointer');
+      addEvents(marker,()=> 'Macau',()=>true,()=>photos.china['CN-MO']);
+    }
     document.getElementById('china-status').remove();
   }).catch(()=>{document.getElementById('china-status').textContent='The China map could not be loaded. Please refresh the page.';});
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.travel-map path, .travel-countries button'))hideTip();});
