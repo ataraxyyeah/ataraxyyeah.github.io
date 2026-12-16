@@ -5,12 +5,11 @@ main:
   - title: "Publications"
     url: /publications/
 
-    - title: "Experience"
+  - title: "Experience"
     url: /experience/
 
   - title: "Awards"
     url: /awards/
-    
+
   - title: "Misc"
     url: /misc/
-    
